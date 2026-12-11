@@ -1,0 +1,12 @@
+# Verification Log (6 Test Invoices)
+
+All 6 test invoices can be reproduced by running `python generate_test_invoices.py` and uploading the files in `sample_invoices/`.
+
+| # | Test File & Scenario | What the Tool Got Right | What Went Wrong / Edge Case | How I Checked & Final Outcome |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `01_clean_oakwood_stationery.pdf` (Clean digital PDF) | Extracted vendor, invoice #, dates, 2 line items, subtotal (£300), VAT (£60), and total (£360) with >95% confidence. | None. | Verified against source PDF; math reconciled -> **Safe to Approve**. |
+| 2 | `02_duplicate_oakwood_stationery.pdf` (Exact duplicate resubmitted) | Extracted all fields accurately and matched against Invoice #1 in SQLite history. | AI extraction alone treats every upload independently without memory. | Deterministic duplicate check caught identical vendor + `INV-2026-1001` -> **Needs Human Look (DUPLICATE INVOICE ALERT)**. |
+| 3 | `03_math_mismatch_metro_cleaning.pdf` (Line items = £400, subtotal states £450) | Extracted line items (£250 + £150) and printed subtotal (£450) faithfully without silently altering numbers. | LLM did not flag the arithmetic error by itself. | Deterministic Python math check caught `400.00 != 450.00` -> **Needs Human Look**. |
+| 4 | `04_missing_inv_num_greenpark.pdf` (Invoice number omitted on supplier PDF) | Extracted vendor, date, line item, and total (£432); returned `null` for invoice number instead of hallucinating. | None—schema enforcement prevented guessing. | Required-field rule caught missing invoice # -> **Needs Human Look**. |
+| 5 | `05_tax_error_northern_it.pdf` (Subtotal £240 + VAT £80 ≠ Total £300) | Extracted subtotal (£240), VAT (£80), and printed total (£300) accurately. | None. | Deterministic reconciliation caught `240 + 80 = 320 != 300` -> **Needs Human Look**. |
+| 6 | `06_blurry_scan_thames_roadworks.png` (Tilted, Gaussian-blurred scan with smudged invoice #) | Extracted vendor name and £744.00 total; noted image blur in quality notes and lowered invoice # confidence (<0.75). | Smudged digit in `TR-99?1` could not be read reliably. | Low confidence threshold (<0.75) triggered warning -> **Needs Human Look**. |
