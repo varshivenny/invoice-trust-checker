@@ -33,3 +33,16 @@ pip install -r requirements.txt
 export GEMINI_API_KEY="your_api_key_here"
 python generate_test_invoices.py   # Optional: creates 6 test invoices
 streamlit run app.py
+```
+
+Structure:
+
+```
+invoice-trust-checker/
+├── app.py
+├── generate_test_invoices.py
+├── requirements.txt
+├── README.md
+├── QUESTIONS_AND_ASSUMPTIONS.md
+└── VERIFICATION_LOG.md
+```
